@@ -34,8 +34,14 @@ def compute_file_coverage(file_entry):
     if not lines:
         return filename, 0.0, 0
 
-    num_lines = len(lines)
-    covered = sum(1 for line in lines if line.get("count", 0) > 0)
+    # gcovr 8 lists a template's line once per instance; a line is covered
+    # when any instance ran it, as older gcovr counted it.
+    counts = {}
+    for line in lines:
+        number = line.get("line_number")
+        counts[number] = max(counts.get(number, 0), line.get("count", 0))
+    num_lines = len(counts)
+    covered = sum(1 for count in counts.values() if count > 0)
     line_rate = (covered / num_lines * 100.0) if num_lines > 0 else 0.0
     return filename, line_rate, num_lines
 
