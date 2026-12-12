@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.3.14] - 2026-12-13
+
+### Fixed
+- Games not in `gamelist.txt` keep Nintendo's own `ldn:u`, as they already
+  kept `bsd:u`. Taking every game's `ldn:u` brought `bsdsocket` down
+  (2011-0102) when a Switch 2 port made with Ounce2NX started.
+
 ## [0.3.13] - 2026-10-29
 
 ### Changed

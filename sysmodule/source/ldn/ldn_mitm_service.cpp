@@ -10,6 +10,7 @@
 #include "ldn_shared_state.hpp"
 #include "../debug/log.hpp"
 #include "../config/config_ipc_service.hpp"
+#include "../config/game_whitelist.hpp"
 #include "../lan/lan_communication.hpp"
 
 namespace ams::mitm::ldn {
@@ -54,6 +55,10 @@ bool LdnMitMService::ShouldMitm(const sm::MitmProcessInfo& client_info) {
     LOG_INFO("LDN ShouldMitm called for pid=%lu, program_id=0x%016lx",
              client_info.process_id.value, client_info.program_id.value);
     if (!potluck::ipc::IsInterceptAllowed()) return false;
+    // Only the games in gamelist.txt, as for bsd:u, and before the latch for
+    // the same reason. Taking a Switch 2 port's (Ounce2NX) ldn:u brought
+    // bsdsocket down as the game started.
+    if (!potluck::config::IsGameInWhitelist(client_info.program_id.value)) return false;
     // Off: the game keeps Nintendo's own ldn:u
     return LatchedMode(client_info.process_id.value) != potluck::config::LdnMode::Off;
 }
